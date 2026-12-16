@@ -404,7 +404,9 @@ export default function Dashboard({ error }: { error: string }) {
                     <strong>{c.title}</strong>
                     <p>{names[c.platform]}</p>
                   </div>
-                  <time>{label(c.start, true)}</time>
+                  <time>
+                    {label(c.start, true).replace(/ (AM|PM)$/, "\u00a0$1")}
+                  </time>
                   <ArrowUpRight />
                 </a>
               ))}
