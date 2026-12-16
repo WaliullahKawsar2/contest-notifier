@@ -69,7 +69,11 @@ export function selected(items: Contest[], f: Filters, from: number) {
   ].sort((a, b) => a.start - b.start);
 }
 export function today(items: Contest[], f: Filters, from: number) {
-  return selected(items, f, from).filter((c) => day(c.start) === day(from));
+  return selected(
+    items.filter((c) => day(c.start) === day(from)),
+    f,
+    from,
+  );
 }
 export function format(items: Contest[]) {
   if (!items.length) return ["There is no contest today."];

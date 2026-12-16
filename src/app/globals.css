@@ -436,3 +436,20 @@ pre {
     font-size: 14px;
   }
 }
+@media (max-width: 650px) {
+  nav {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+    padding: 8px;
+  }
+  nav svg.lucide {
+    width: 15px;
+  }
+  time {
+    max-width: 65px;
+  }
+}
