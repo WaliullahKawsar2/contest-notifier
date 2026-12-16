@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     const user = await admin();
     if (!user) return fail("Access denied", 403);
     const { action, value } = await req.json();
-    const { s, f } = await preferences();
+
     const now = Date.now();
     const client = db();
     const audit = async (action: string) => {
@@ -53,47 +53,75 @@ export async function POST(req: Request) {
         .insert({ actor: user.login, action })
         .throwOnError();
     };
+    if (action === "connection") return ok({ online: await connected() });
+    if (action === "history") {
+      const { data: runs } = await client
+        .from("notification_runs")
+        .select("*")
+        .order("created", { ascending: false })
+        .limit(500)
+        .throwOnError();
+      return ok({ runs });
+    }
+    if (action === "accounts") {
+      const [admins, logs] = await Promise.all([
+        client
+          .from("admins")
+          .select("*")
+          .order("owner", { ascending: false })
+          .throwOnError(),
+        client
+          .from("audit_logs")
+          .select("*")
+          .order("created", { ascending: false })
+          .limit(100)
+          .throwOnError(),
+      ]);
+      return ok({ admins: admins.data, logs: logs.data });
+    }
     switch (action) {
       case "logout":
         await (await auth()).auth.signOut({ scope: "local" });
         return ok({});
       case "load": {
-        const [admins, runs, logs, cache, online] = await Promise.all([
-          client
-            .from("admins")
-            .select("*")
-            .order("owner", { ascending: false })
-            .throwOnError(),
+        const [{ s, f }, runs, last, automatic, cache] = await Promise.all([
+          preferences(),
           client
             .from("notification_runs")
             .select("*")
             .order("created", { ascending: false })
-            .limit(500)
+            .limit(4)
             .throwOnError(),
           client
-            .from("audit_logs")
-            .select("*")
+            .from("notification_runs")
+            .select("created")
+            .eq("status", "Sent")
             .order("created", { ascending: false })
-            .limit(100)
+            .limit(1)
+            .throwOnError(),
+          client
+            .from("notification_runs")
+            .select("id")
+            .eq("id", "auto-" + day(now))
+            .maybeSingle()
             .throwOnError(),
           client.from("contests").select("*").throwOnError(),
-          connected(),
         ]);
         return ok({
           user,
           s,
           f,
-          admins: admins.data,
           runs: runs.data,
-          logs: logs.data,
+          last: last.data[0]?.created,
+          automatic: automatic.data ? day(now) : null,
           items: cache.data.flatMap((r) => r.items),
-          online,
           now,
         });
       }
       case "refresh":
-        return ok(await refresh(f));
+        return ok(await refresh((await preferences()).f));
       case "preview": {
+        const { f } = await preferences();
         const d = await digest(f, now);
         const { data } = await client
           .from("notification_runs")
@@ -126,6 +154,7 @@ export async function POST(req: Request) {
         await audit("Updated contest preferences");
         break;
       case "settings": {
+        const { s } = await preferences();
         const update = settings.parse(value);
         await client
           .from("settings")
