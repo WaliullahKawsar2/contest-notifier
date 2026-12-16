@@ -6,6 +6,14 @@ A daily Discord digest for Codeforces and AtCoder. The private console lets appr
 
 ![Admin overview with sample contests](docs/dashboard-1366.png)
 
+## Dashboard v1.1
+
+The next contest countdown and next scheduled delivery use separate clocks in Bangladesh time. Select a calendar date to narrow the agenda, then use **Show all** to return to upcoming contests. On a phone, open the calendar beside the refresh button.
+
+Switch sections without losing unsaved preferences or schedule edits. **Discard** resets that section. Previews use the saved filters. Check the rendered message or select **Source text** to inspect the exact signed content. Refresh an expired preview before sending.
+
+The sidebar width and [light theme](docs/dashboard-light.png) are saved on this device. See the [design guide](DESIGN.md) and [v1.0 audit](docs/ui-audit.md) for the decisions behind the update.
+
 ## Daily operation
 
 The default schedule is **5 PM in Asia/Dhaka**. The digest covers starts from the scheduled minute through the end of that calendar day. It includes Division 2, 3, 4, Educational and AtCoder Beginner contests by default. Combined rounds have a separate switch. Sponsored ABC events are recognized by contest ID.
