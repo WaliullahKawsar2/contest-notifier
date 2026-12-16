@@ -7,10 +7,10 @@ export const configured = () =>
   !!(
     process.env.SUPABASE_URL &&
     process.env.SUPABASE_PUBLISHABLE_KEY &&
-    process.env.SUPABASE_SECRET_KEY
+    process.env.DATABASE_TOKEN
   );
 export const db = () =>
-  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, { global:{ headers:{"x-notifier-key":process.env.DATABASE_TOKEN!}},
     auth: { persistSession: false, autoRefreshToken: false },
   });
 export async function auth() {
@@ -57,3 +57,4 @@ export async function login(origin: string) {
   });
   redirect(data.url || "/?error=1");
 }
+
