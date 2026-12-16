@@ -180,17 +180,15 @@ export async function scheduled(now = Date.now()) {
     d = await digest(f, from);
   } catch {
     if (now - from >= 540000)
-      await db()
-        .from("notification_runs")
-        .insert({
-          id,
-          actor: "Scheduler",
-          kind: "Scheduled",
-          status: "Failed",
-          message: "",
-          count: 0,
-          error: "Could not verify contest data.",
-        });
+      await db().from("notification_runs").insert({
+        id,
+        actor: "Scheduler",
+        kind: "Scheduled",
+        status: "Failed",
+        message: "",
+        count: 0,
+        error: "Could not verify contest data.",
+      });
     throw Error("Source failed");
   }
   const current = await preferences();
