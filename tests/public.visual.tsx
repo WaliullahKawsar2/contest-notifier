@@ -3,7 +3,6 @@ import { page } from "vitest/browser";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import "../src/app/globals.css";
 import Tracker from "../src/app/tracker";
-vi.mock("next/link", () => ({ default: "a" }));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
