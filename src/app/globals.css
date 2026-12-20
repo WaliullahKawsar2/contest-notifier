@@ -1107,3 +1107,10 @@ footer .avatar {
 .mark.hr {
   color: light-dark(#12704a, #69dfae);
 }
+.count {
+  flex-wrap: wrap;
+}
+[role="timer"] {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

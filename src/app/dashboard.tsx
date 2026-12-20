@@ -221,7 +221,7 @@ export default function Dashboard({ error }: { error: string }) {
       clearTimeout(timer);
       const ms = Date.now() + offset.current;
       setNow(ms);
-      const period = preview ? 1000 : 60000;
+      const period = 1000;
       timer = setTimeout(tick, period - (ms % period) + 10);
     };
     tick();
