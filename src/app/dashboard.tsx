@@ -33,7 +33,7 @@ import {
   Contest,
   Filters,
   Settings,
-  Platform,
+  platforms,
 } from "../lib/engine";
 type User = { id: string; login: string; owner: boolean };
 type Run = {
@@ -575,7 +575,9 @@ export default function Dashboard({ error }: { error: string }) {
           </button>
           <span className="line">
             <Hash />
-            contest-alerts
+            <a href="/" title="Open public overview">
+              Public view
+            </a>
           </span>
           <button
             className={"connection " + (online ? "positive" : "")}
@@ -618,7 +620,7 @@ export default function Dashboard({ error }: { error: string }) {
                     month: "long",
                     year: "numeric",
                   }) + " · BDT",
-                  "Choose which contests appear in your digest.",
+                  "These choices control the Discord digest for #contest-alerts.",
                   "Manage scheduling and appearance.",
                   "Search the latest 500 deliveries. Times in BDT.",
                   "Manage approved GitHub accounts and review changes.",
@@ -709,7 +711,7 @@ export default function Dashboard({ error }: { error: string }) {
         {page === 1 && (
           <>
             <div className="columns">
-              {(["cf", "ac"] as Platform[]).map((p) => {
+              {platforms.map((p) => {
                 const keys = Object.keys(groups[p]);
                 const change = (add: string[], remove: string[]) =>
                   setF({
@@ -725,7 +727,7 @@ export default function Dashboard({ error }: { error: string }) {
                       <PlatformMark p={p} />
                       <Toggle
                         text={names[p]}
-                        on={f[p]}
+                        on={!!f[p]}
                         set={(v) => setF({ ...f, [p]: v })}
                       />
                     </div>

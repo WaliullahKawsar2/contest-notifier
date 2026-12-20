@@ -8,7 +8,7 @@ import {
   format,
   today,
   due,
-  Platform,
+  platforms,
 } from "./engine";
 import { fetchSource } from "./sources";
 import { createHmac, randomUUID } from "node:crypto";
@@ -23,7 +23,7 @@ export async function preferences() {
 }
 export async function refresh(f: Filters) {
   const results = await Promise.all(
-    (["cf", "ac"] as Platform[])
+    platforms
       .filter((p) => f[p])
       .map(async (platform) => {
         const { data: old } = await db()

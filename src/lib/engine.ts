@@ -17,16 +17,37 @@ export const groups = {
     awc: "Weekday (AWC)",
     extra: "Other",
   },
+  lc: { weekly: "Weekly", biweekly: "Biweekly" },
+  cc: { starters: "Starters", monday: "Monday Munch", ccother: "Other" },
+  hr: { rated: "Rated", unrated: "Unrated" },
 };
+export const names = {
+  cf: "Codeforces",
+  ac: "AtCoder",
+  lc: "LeetCode",
+  cc: "CodeChef",
+  hr: "HackerRank",
+};
+export const platforms = Object.keys(groups) as Platform[];
 export type Platform = keyof typeof groups;
 export type Contest = {
   platform: Platform;
   title: string;
   url: string;
   start: number;
+  duration?: number; // seconds
+  end?: number; // Unix milliseconds
+  id?: string;
   category: string;
 };
-export type Filters = { cf: boolean; ac: boolean; categories: string[] };
+export type Filters = {
+  cf: boolean;
+  ac: boolean;
+  lc?: boolean;
+  cc?: boolean;
+  hr?: boolean;
+  categories: string[];
+};
 export type Settings = {
   enabled: boolean;
   empty: boolean;
@@ -92,7 +113,7 @@ export function format(items: Contest[]) {
     });
     const section = [
       "**" + (i + 1) + "/" + items.length + "**",
-      "**" + (platform === "cf" ? "CODEFORCES" : "ATCODER") + " CONTEST**",
+      "**" + names[platform].toUpperCase() + " CONTEST**",
       title,
       "Date: " +
         date +

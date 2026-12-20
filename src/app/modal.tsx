@@ -69,7 +69,7 @@ export function Message({ parts }: { parts: string[] }) {
           <div className="message" key={i}>
             {part.split("\n").map((line, j) => {
               const link = line.match(
-                /^🔗 Contest Link: (https:\/\/(?:atcoder\.jp|codeforces\.com)\/contests?\/[\w-]+\/?)$/,
+                /^🔗 Contest Link: (https:\/\/(?:(?:atcoder\.jp|codeforces\.com|leetcode\.com|www\.hackerrank\.com)\/contests?\/|www\.codechef\.com\/)[\w-]+\/?)$/,
               );
               return (
                 <div key={j}>

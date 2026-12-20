@@ -21,7 +21,8 @@ import {
   type Settings,
 } from "../lib/engine";
 
-export const names = { cf: "Codeforces", ac: "AtCoder" };
+import { names } from "../lib/engine";
+export { names };
 const DAY = 86400000;
 export function date(
   ms: number,
@@ -109,7 +110,7 @@ export function PlatformMark({ p }: { p: Contest["platform"] }) {
           <rect x="17" y="12" width="5" height="9" rx="1.4" />
         </svg>
       ) : (
-        <span>AC</span>
+        <span>{p.toUpperCase()}</span>
       )}
     </span>
   );
