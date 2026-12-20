@@ -1,5 +1,5 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import "../src/app/globals.css";
 import Tracker from "../src/app/tracker";
@@ -15,7 +15,7 @@ for (const width of [1366, 390, 320, 820])
     async () => {
       await page.viewport(width, 1040);
       const now = Date.parse("2026-12-15T10:00:00Z");
-      vi.spyOn(Date, "now").mockReturnValue(now);
+      const time = vi.spyOn(Date, "now").mockReturnValue(now);
       const feeds = ["cf", "ac", "lc"].map((platform, i) => ({
         platform,
         status: "fresh",
@@ -58,6 +58,28 @@ for (const width of [1366, 390, 320, 820])
       check();
       if ([390, 1366].includes(width))
         await page.screenshot({ path: "../docs/public-" + width + ".png" });
+      if (width === 1366) {
+        expect(screen.getByRole("timer").textContent).toBe("01h 00m 00s");
+        time.mockReturnValue(now + 1000);
+        await screen.findByText("00h 59m 59s", {}, { timeout: 2500 });
+        expect(fetch).toHaveBeenCalledTimes(1);
+      }
+      await userEvent.click(screen.getByRole("combobox", { name: "Platform" }));
+      const initial = await screen.findByRole("option", {
+        name: "All platforms",
+      });
+      await vi.waitFor(() =>
+        expect(document.activeElement === initial).toBe(true),
+      );
+      await userEvent.keyboard("{ArrowDown}");
+      const cf = screen.getByRole("option", { name: "Codeforces" });
+      await vi.waitFor(() => expect(document.activeElement === cf).toBe(true));
+      await userEvent.keyboard("{Enter}");
+      await screen.findByRole("combobox", { name: "Platform" });
+      expect(
+        screen.getByRole("combobox", { name: "Platform" }).textContent,
+      ).toContain("Codeforces");
+      check();
       fireEvent.click(
         screen.getAllByLabelText("Bookmark AtCoder Beginner Contest 488")[0],
       );
@@ -71,6 +93,15 @@ for (const width of [1366, 390, 320, 820])
       check();
       cleanup();
       render(<Tracker view="preferences" />);
+      await userEvent.click(
+        await screen.findByRole("combobox", { name: "Clock" }),
+      );
+      await userEvent.click(
+        await screen.findByRole("option", { name: "24-hour" }),
+      );
+      expect(
+        screen.getByRole("combobox", { name: "Clock" }).textContent,
+      ).toContain("24-hour");
       fireEvent.click(await screen.findByRole("switch", { name: "LeetCode" }));
       fireEvent.click(screen.getByRole("switch", { name: "AtCoder" }));
       fireEvent.click(screen.getAllByText("Save Preferences")[0]);

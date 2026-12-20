@@ -41,14 +41,18 @@ export function date(
   }).format(ms);
 }
 export function countdown(ms: number) {
-  const mins = Math.max(0, Math.ceil(ms / 60000));
-  return [
-    Math.floor(mins / 1440) + "d",
-    Math.floor((mins % 1440) / 60) + "h",
-    (mins % 60) + "m",
-  ]
-    .filter((x, i) => i === 2 || !x.startsWith("0"))
-    .join(" ");
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(seconds / 86400);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    (days ? days + "d " : "") +
+    pad(Math.floor(seconds / 3600) % 24) +
+    "h " +
+    pad(Math.floor(seconds / 60) % 60) +
+    "m " +
+    pad(seconds % 60) +
+    "s"
+  );
 }
 export function nextTime(s: Settings, now: number, automatic?: string) {
   const first = at(day(now), s.clock);
@@ -170,7 +174,8 @@ export function Summary({
               </span>
             </div>
             <div className="count">
-              <Clock3 /> Starts in <strong>{countdown(c.start - now)}</strong>
+              <Clock3 /> Starts in{" "}
+              <strong role="timer">{countdown(c.start - now)}</strong>
             </div>
           </>
         ) : waiting ? (

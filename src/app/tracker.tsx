@@ -1,4 +1,5 @@
 "use client";
+import { Dropdown } from "../components/ui/select";
 import Link from "next/link";
 
 import { useState, useEffect, useRef } from "react";
@@ -221,38 +222,36 @@ function Options({
       <section className="profile-fields">
         <label>
           Time zone
-          <select
+          <Dropdown
+            label="Time zone"
             value={draft.timezone}
-            onChange={(e) => set({ ...draft, timezone: e.target.value })}
-          >
-            {zones.map((z) => (
-              <option key={z}>{z}</option>
-            ))}
-          </select>
+            options={zones.map((z) => [z, z] as const)}
+            onChange={(timezone) => set({ ...draft, timezone })}
+          />
         </label>
         <label>
           Clock
-          <select
+          <Dropdown<Personal["format"]>
+            label="Clock"
             value={draft.format}
-            onChange={(e) =>
-              set({ ...draft, format: e.target.value as "12" | "24" })
-            }
-          >
-            <option value="12">12-hour</option>
-            <option value="24">24-hour</option>
-          </select>
+            options={[
+              ["12", "12-hour"],
+              ["24", "24-hour"],
+            ]}
+            onChange={(format) => set({ ...draft, format })}
+          />
         </label>
         <label>
           Theme
-          <select
+          <Dropdown<Personal["theme"]>
+            label="Theme"
             value={draft.theme}
-            onChange={(e) =>
-              set({ ...draft, theme: e.target.value as "dark" | "light" })
-            }
-          >
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
+            options={[
+              ["dark", "Dark"],
+              ["light", "Light"],
+            ]}
+            onChange={(theme) => set({ ...draft, theme })}
+          />
         </label>
       </section>
       <div className="profile-grid">
@@ -394,8 +393,11 @@ export default function Tracker({
       }
     }
     restore();
-    tick(Date.now());
-    const clock = setInterval(() => tick(Date.now()), 10000);
+    const updateClock = () => tick(Date.now());
+    updateClock();
+    const clock =
+      view === "preferences" ? undefined : setInterval(updateClock, 1000);
+    document.addEventListener("visibilitychange", updateClock);
     const abort = new AbortController();
     async function refresh() {
       try {
@@ -416,6 +418,7 @@ export default function Tracker({
     return () => {
       clearInterval(timer);
       clearInterval(clock);
+      document.removeEventListener("visibilitychange", updateClock);
       abort.abort();
       window.removeEventListener("storage", restore);
     };
@@ -686,7 +689,7 @@ export default function Tracker({
                 </div>
                 <h1>{next.title}</h1>
                 <div className="line start">
-                  <strong>{countdown(next.start - now)}</strong>
+                  <strong role="timer">{countdown(next.start - now)}</strong>
                   <time>
                     {when(next)} · {timezone}
                   </time>
@@ -737,20 +740,17 @@ export default function Tracker({
                       onChange={(e) => search(e.target.value)}
                     />
                   </label>
-                  <select
-                    aria-label="Platform"
-                    value={platform}
-                    onChange={(e) => filter(e.target.value)}
-                  >
-                    <option value="">All platforms</option>
-                    {platforms
-                      .filter((p) => filters[p])
-                      .map((p) => (
-                        <option key={p} value={p}>
-                          {names[p]}
-                        </option>
-                      ))}
-                  </select>
+                  <Dropdown
+                    label="Platform"
+                    value={platform || "all"}
+                    options={[
+                      ["all", "All platforms"],
+                      ...platforms
+                        .filter((p) => filters[p])
+                        .map((p) => [p, names[p]] as const),
+                    ]}
+                    onChange={(p) => filter(p === "all" ? "" : p)}
+                  />
                 </div>
                 <div className="ranges">
                   {rangeOptions.map((r) => (

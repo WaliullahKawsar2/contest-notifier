@@ -19,6 +19,7 @@
   "homepage": "https://github.com/WaliullahKawsar2/contest-notifier#readme",
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
+    "@radix-ui/react-select": "^2.5.1",
     "@radix-ui/react-slot": "1.5.3",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.1",

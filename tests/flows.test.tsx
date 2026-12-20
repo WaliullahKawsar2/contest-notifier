@@ -106,7 +106,9 @@ it("requires a new signed preview after expiry and blocks blind retries", async 
 });
 it("separates scheduled delivery from countdown and excludes started contests", () => {
   const when = now + 3600000;
-  expect(countdown(61000)).toBe("2m");
+  expect(countdown(61000)).toBe("00h 01m 01s");
+  expect(countdown(86400001)).toBe("1d 00h 00m 01s");
+  expect(countdown(-1)).toBe("00h 00m 00s");
   expect(nextTime(s, now)).toBe(when);
   expect(nextTime(s, now, day(now))).toBe(when + 86400000);
   expect(nextTime(s, when)).toBe(when + 86400000);
