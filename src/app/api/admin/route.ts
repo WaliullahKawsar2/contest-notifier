@@ -15,9 +15,12 @@ const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
 const ok = (data: unknown) =>
   Response.json(data, { headers: { "cache-control": "no-store" } });
-const categories = [...Object.keys(groups.cf), ...Object.keys(groups.ac)];
+const categories = Object.values(groups).flatMap((g) => Object.keys(g));
 const filters = z.object({
   cf: z.boolean(),
+  lc: z.boolean().optional(),
+  cc: z.boolean().optional(),
+  hr: z.boolean().optional(),
   ac: z.boolean(),
   categories: z.array(z.enum(categories)).max(categories.length),
 });

@@ -1098,3 +1098,12 @@ footer .avatar {
     position: static;
   }
 }
+.mark.lc {
+  color: light-dark(#875400, #ffc456);
+}
+.mark.cc {
+  color: light-dark(#6742a6, #c7a5fd);
+}
+.mark.hr {
+  color: light-dark(#12704a, #69dfae);
+}

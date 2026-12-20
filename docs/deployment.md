@@ -15,10 +15,15 @@ Set the five variables listed in .env.example for production. Use SUPABASE_URL a
 
 ## Activation
 
-Verify the owner session, both contest sources, Discord connection and preview text. In Supabase Vault store the HTTPS production origin without a trailing slash as notifier_url and the matching CRON_SECRET as notifier_secret. The contest-notifier job checks every minute and invokes the protected endpoint when due. Pause automation under Settings before changing a live integration.
+Verify the owner session, all enabled contest sources, Discord connection and preview text. In Supabase Vault store the HTTPS production origin without a trailing slash as notifier_url and the matching CRON_SECRET as notifier_secret. The contest-notifier job checks every minute and invokes the protected endpoint when due. Pause automation under Settings before changing a live integration.
 
 ## Operations
 
 Check History for outcomes. For missed deliveries inspect cron.job_run_details, net._http_response and Vercel function logs. A successful database tick alone does not establish delivery. Check Discord before retrying uncertain deliveries. Rotate a webhook by replacing its production environment variable and redeploying. For a database token change, add the new digest, deploy and verify the replacement before removing the old digest.
 
 Merge a passing pull request, verify production and tag the release. Roll back by promoting the previous working Vercel deployment. Pause automation before incompatible schema changes.
+
+
+## Upgrading from v1.1
+
+Apply `supabase/migrations/20261220000000_platform_filters.sql` before promoting the app. It adds three disabled flags without changing current selections. Leave the OAuth callback, environment variables, Vault and cron job unchanged. Verify the schedule in /admin. Check /api/contests for each platform's status and confirm anonymous admin requests return 403. Preview deployments block delivery. To roll back, promote the previous deployment and leave the extra columns in place with the new flags disabled.

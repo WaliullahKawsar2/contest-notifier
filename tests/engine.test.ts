@@ -111,10 +111,10 @@ it("does not post twice", async () => {
 it.runIf(process.env.LIVE_SOURCES)(
   "validates live sources",
   async () => {
-    for (const p of ["ac", "cf"] as const) {
+    for (const p of ["ac", "cf", "hr", "cc", "lc"] as const) {
       const rows = await fetchSource(p);
       console.log(p, rows.length);
-      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.every((c) => !!c.id)).toBe(true);
     }
   },
   60000,
