@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 import {
+  CodeXml,
+  ChefHat,
+  Hexagon,
   ArrowUpRight,
   CalendarDays,
   ChevronLeft,
@@ -109,8 +112,14 @@ export function PlatformMark({ p }: { p: Contest["platform"] }) {
           <rect x="9.5" y="3" width="5" height="18" rx="1.4" />
           <rect x="17" y="12" width="5" height="9" rx="1.4" />
         </svg>
+      ) : p === "lc" ? (
+        <CodeXml />
+      ) : p === "cc" ? (
+        <ChefHat />
+      ) : p === "hr" ? (
+        <Hexagon />
       ) : (
-        <span>{p.toUpperCase()}</span>
+        <span>AC</span>
       )}
     </span>
   );

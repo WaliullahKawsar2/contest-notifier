@@ -385,7 +385,7 @@ export default function Dashboard({ error }: { error: string }) {
             <Signal />
           </div>
           <h1>Admin sign in</h1>
-          <p>Schedule Codeforces and AtCoder alerts for your Discord server.</p>
+          <p>Manage contest alerts for your Discord server.</p>
           <B asChild variant="primary" className="w-full">
             <a href="/auth">
               <svg
@@ -728,7 +728,16 @@ export default function Dashboard({ error }: { error: string }) {
                       <Toggle
                         text={names[p]}
                         on={!!f[p]}
-                        set={(v) => setF({ ...f, [p]: v })}
+                        set={(v) =>
+                          setF({
+                            ...f,
+                            [p]: v,
+                            categories:
+                              v && !keys.some((k) => f.categories.includes(k))
+                                ? [...f.categories, ...keys]
+                                : f.categories,
+                          })
+                        }
                       />
                     </div>
                     <div className="bar">
